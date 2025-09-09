@@ -3,6 +3,7 @@ package ru.baskaeva.dao;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.hibernate.query.MutationQuery;
 import ru.baskaeva.entity.User;
 
 import java.util.Optional;
@@ -84,6 +85,22 @@ public class UserDaoImpl implements UserDao {
                 transaction.rollback();
             }
             throw new RuntimeException("Error deleting user by id: " + id, e);
+        }
+    }
+
+    @Override
+    public void deleteAll() {
+        Transaction transaction = null;
+        try (Session session = sessionFactory.openSession()) {
+            transaction = session.beginTransaction();
+            MutationQuery query = session.createMutationQuery("DELETE from User");
+            query.executeUpdate();
+            transaction.commit();
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            throw new RuntimeException("Error deleting users", e);
         }
     }
 }
