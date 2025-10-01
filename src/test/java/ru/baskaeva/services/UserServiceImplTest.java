@@ -6,13 +6,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.baskaeva.dao.UserDao;
 import ru.baskaeva.dto.UserCreateDTO;
 import ru.baskaeva.dto.UserDTO;
 import ru.baskaeva.dto.UserUpdateDTO;
 import ru.baskaeva.entity.User;
 import ru.baskaeva.exceptions.UserNotFoundException;
 import ru.baskaeva.mapper.UserMapper;
+import ru.baskaeva.repository.UserRepository;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -30,7 +30,7 @@ public class UserServiceImplTest {
     @InjectMocks
     private UserServiceImpl userService;
     @Mock
-    UserDao userDao;
+    UserRepository repository;
     private User testUser;
     private UserCreateDTO testUserCreateDTO;
     private UserUpdateDTO testUserUpdateDTO;
@@ -62,7 +62,7 @@ public class UserServiceImplTest {
 
     @Test
     public void createUserSuccessTest() {
-        when(userDao.save(any())).thenReturn(testUser);
+        when(repository.save(any())).thenReturn(testUser);
 
         var result = userService.save(testUserCreateDTO);
 
@@ -75,7 +75,7 @@ public class UserServiceImplTest {
 
     @Test
     public void getUserSuccessTest() {
-        when(userDao.findById(any())).thenReturn(Optional.of(testUser));
+        when(repository.findById(any())).thenReturn(Optional.of(testUser));
 
         var actual = userService.findById(testUserDTO.getId());
 
@@ -89,8 +89,8 @@ public class UserServiceImplTest {
 
     @Test
     public void updateUserSuccessTest() {
-        when(userDao.findById(any())).thenReturn(Optional.of(testUser));
-        when(userDao.update(any())).thenReturn(testUser);
+        when(repository.findById(any())).thenReturn(Optional.of(testUser));
+        when(repository.save(any())).thenReturn(testUser);
 
         var actual = userService.update(testUser.getId(), testUserUpdateDTO);
 
@@ -107,6 +107,6 @@ public class UserServiceImplTest {
     @Test
     public void deleteUserSuccessTest() {
         userService.delete(testUser.getId());
-        verify(userDao, times(1)).delete(any());
+        verify(repository, times(1)).deleteById(any());
     }
 }
